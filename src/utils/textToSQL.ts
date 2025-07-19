@@ -45,7 +45,7 @@ Return only the SQL query, no explanations or markdown.
 
     // Use Gemini to generate the content based on the prompt.
     const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash",
+      model: "gemini-2.5-pro",
       contents: prompt,
     });
     
