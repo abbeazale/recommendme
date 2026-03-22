@@ -109,7 +109,7 @@ weights = {
 }
 
 # Apply PCA to each text embedding type separately to reduce dimensionality
-def reduce_embedding(vectors, n_components=20):
+def reduce_embedding(vectors, n_components=50):
     if len(vectors) <= n_components:
         # If fewer samples than components, pad with zeros
         return [v[:n_components] + [0.0] * (n_components - len(v[:n_components])) for v in vectors]
@@ -158,7 +158,7 @@ df['features'] = df.apply(lambda row:
 feature_matrix = np.vstack(df['features'].values)
 
 # Final PCA to reduce dimensions
-pca = PCA(n_components=30)
+pca = PCA(n_components=128)
 reduced_features = pca.fit_transform(feature_matrix)
 joblib.dump(pca, 'pca_model.pkl')
 
