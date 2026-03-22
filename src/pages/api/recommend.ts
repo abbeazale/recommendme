@@ -2,23 +2,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { generateSQLQuery } from '@/utils/textToSQL';
-import { RecommendQueryParams } from '../../types/recommend';
-
-interface FrontendSong {
-  id: string;
-  track_name: string;
-  artists?: string;
-  album_name?: string;
-}
-
-interface FrontendResponse {
-  results: {
-    song: FrontendSong;
-    similarity: number;
-  }[];
-  query: string;
-  filters: RecommendQueryParams;
-}
+import {  DatabaseSong, RecommendResponse } from '../../types/recommend';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -27,7 +11,7 @@ const supabase = createClient(
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<FrontendResponse | { error: string }>
+  res: NextApiResponse<RecommendResponse | { error: string }>
 ) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -93,12 +77,13 @@ export default async function handler(
     console.log(`Found ${responseData.length} results`);
     
     // Transform results into the frontend interface
-    const transformedResults = responseData.map((song: any) => ({
+    const transformedResults = responseData.map((song: DatabaseSong) => ({
       song: {
         id: String(song.id),
         track_name: song.track_name,
         artists: Array.isArray(song.artists) ? song.artists.join(', ') : song.artists,
-        album_name: song.album_name || ''
+        album_name: song.album_name || '',
+        track_genre: song.track_genre || ''
       },
       // Use similarity score if available, otherwise default to 1.0
       similarity: typeof song.similarity === 'number' ? song.similarity : 1.0
